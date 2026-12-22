@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/morichtereur/p2p-process-mining/actions/workflows/test.yml/badge.svg)](https://github.com/morichtereur/p2p-process-mining/actions/workflows/test.yml)
 
-**How a real purchase-to-pay process ran, from 1.6 million SAP events, and what rework in it really costs.**
+**How a real purchase-to-pay process ran, from 1.6 million SAP events, and how many days rework really adds.**
 
 ![Directly-follows map of the P2P process, core flow in navy and rework paths in coral](assets/process_map.png)
 
@@ -12,7 +12,7 @@
 
 **63.2% of completed items need no rework.** My first definition, no person involved, gave 0.0%, because a buyer creates almost every order. The figure now depends on which [24 of the 42 activities](src/activities.py) count as rework.
 
-**Rework looks three times as expensive as it is.** Items with rework take **19.6 days** longer at the median. Compared with items of the same vendor, it is **6.2 days**. The rest is vendor mix: some vendors are slower anyway and also need more rework.
+**Rework looks three times as slow as it is.** Items with rework take **19.6 days** longer at the median. Compared with items of the same vendor, it is **6.2 days**. The rest is vendor mix: some vendors are slower anyway and also need more rework.
 
 ![Extra days per rework step, against all touchless items and within the same vendor](assets/rework_days.png)
 
