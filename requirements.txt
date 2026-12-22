@@ -1,7 +1,8 @@
-duckdb
-polars
+duckdb>=1.1,<3
+polars>=1.0
 pyarrow
 pytz
 matplotlib
 networkx
+numpy
 anthropic

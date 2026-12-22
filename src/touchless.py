@@ -22,32 +22,8 @@ from __future__ import annotations
 
 import duckdb
 
-REWORK_ACTIVITIES = [
-    "Remove Payment Block",
-    "Set Payment Block",
-    "Block Purchase Order Item",
-    "Reactivate Purchase Order Item",
-    "Delete Purchase Order Item",
-    "Change Quantity",
-    "Change Price",
-    "Change Currency",
-    "Change Storage Location",
-    "Change Delivery Indicator",
-    "Change Final Invoice Indicator",
-    "Change payment term",
-    "Change Rejection Indicator",
-    "Change Approval for Purchase Order",
-    "Cancel Goods Receipt",
-    "Cancel Invoice Receipt",
-    "Cancel Subsequent Invoice",
-    "Record Subsequent Invoice",
-    "Vendor creates debit memo",
-    "Update Order Confirmation",
-    "SRM: Incomplete",
-    "SRM: Held",
-    "SRM: Deleted",
-    "SRM: Transfer Failed (E.Sys.)",
-]
+from activities import REWORK_ACTIVITIES
+
 
 con = duckdb.connect()
 
@@ -62,7 +38,7 @@ con.execute(f"""
     group by case_id
 """)
 
-overall = con.execute("""
+overall = con.sql("""
     select
         count(*) as n_cases,
         sum(case when is_complete then 1 else 0 end) as n_complete,
@@ -82,7 +58,7 @@ print(f"Touchless of COMPLETE cases (the STP rate): "
       f"{n_touchless_complete:,} ({n_touchless_complete/n_complete:.1%})")
 
 print("\nBy match type (item_category), completed cases only:")
-by_category = con.execute("""
+by_category = con.sql("""
     select
         c.item_category,
         count(*) as n_complete,
@@ -99,7 +75,7 @@ for row in by_category.iter_rows(named=True):
           f"touchless={row['n_touchless']:>7,}  rate={row['touchless_rate']:.1%}")
 
 print("\nBy vendor (top 10 by completed-case volume):")
-by_vendor = con.execute("""
+by_vendor = con.sql("""
     select
         c.vendor,
         c.vendor_name,

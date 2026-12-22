@@ -17,32 +17,8 @@ from __future__ import annotations
 
 import duckdb
 
-REWORK_ACTIVITIES = [
-    "Remove Payment Block",
-    "Set Payment Block",
-    "Block Purchase Order Item",
-    "Reactivate Purchase Order Item",
-    "Delete Purchase Order Item",
-    "Change Quantity",
-    "Change Price",
-    "Change Currency",
-    "Change Storage Location",
-    "Change Delivery Indicator",
-    "Change Final Invoice Indicator",
-    "Change payment term",
-    "Change Rejection Indicator",
-    "Change Approval for Purchase Order",
-    "Cancel Goods Receipt",
-    "Cancel Invoice Receipt",
-    "Cancel Subsequent Invoice",
-    "Record Subsequent Invoice",
-    "Vendor creates debit memo",
-    "Update Order Confirmation",
-    "SRM: Incomplete",
-    "SRM: Held",
-    "SRM: Deleted",
-    "SRM: Transfer Failed (E.Sys.)",
-]
+from activities import REWORK_ACTIVITIES
+
 
 con = duckdb.connect()
 rework_list = ", ".join(f"'{a}'" for a in REWORK_ACTIVITIES)
@@ -64,7 +40,7 @@ con.execute(f"""
     group by case_id
 """)
 
-stats = con.execute("""
+stats = con.sql("""
     select count(*) as n_cases,
            median(t.touch_count) as median_touches,
            avg(t.touch_count) as mean_touches,

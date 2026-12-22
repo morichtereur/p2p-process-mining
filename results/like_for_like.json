@@ -1,0 +1,104 @@
+{
+ "completed_cases": 183417,
+ "any_rework": {
+  "cases": 67405,
+  "raw_days": 19.6,
+  "raw_total_days": 1324181,
+  "compared": 64629,
+  "groups": 585,
+  "days": 6.2,
+  "low": 4.0,
+  "high": 8.8,
+  "total_days": 417479
+ },
+ "any_rework_same_month": {
+  "cases": 67405,
+  "raw_days": 19.6,
+  "raw_total_days": 1324181,
+  "compared": 49168,
+  "groups": 1256,
+  "days": 7.6,
+  "low": 5.6,
+  "high": 9.5,
+  "total_days": 509390
+ },
+ "steps": {
+  "Cancel Invoice Receipt": {
+   "cases": 5909,
+   "raw_days": 57.1,
+   "raw_total_days": 337154,
+   "compared": 5119,
+   "groups": 164,
+   "days": 50.3,
+   "low": 40.2,
+   "high": 62.1,
+   "total_days": 296936
+  },
+  "Remove Payment Block": {
+   "cases": 50522,
+   "raw_days": 18.8,
+   "raw_total_days": 950164,
+   "compared": 48866,
+   "groups": 452,
+   "days": 5.4,
+   "low": 2.7,
+   "high": 8.5,
+   "total_days": 272609
+  },
+  "Vendor creates debit memo": {
+   "cases": 5629,
+   "raw_days": 37.1,
+   "raw_total_days": 208746,
+   "compared": 4799,
+   "groups": 160,
+   "days": 35.7,
+   "low": 27.7,
+   "high": 44.2,
+   "total_days": 201176
+  },
+  "Change Quantity": {
+   "cases": 12742,
+   "raw_days": 29.8,
+   "raw_total_days": 379367,
+   "compared": 11484,
+   "groups": 283,
+   "days": 7.6,
+   "low": 5.5,
+   "high": 9.9,
+   "total_days": 97078
+  },
+  "Change Price": {
+   "cases": 9036,
+   "raw_days": 21.9,
+   "raw_total_days": 198014,
+   "compared": 8023,
+   "groups": 250,
+   "days": 7.9,
+   "low": 4.9,
+   "high": 11.1,
+   "total_days": 71197
+  },
+  "Change Approval for Purchase Order": {
+   "cases": 1933,
+   "raw_days": 48.7,
+   "raw_total_days": 94187,
+   "compared": 1543,
+   "groups": 16,
+   "days": 28.7,
+   "low": 4.3,
+   "high": 69.6,
+   "total_days": 55406
+  },
+  "Change Delivery Indicator": {
+   "cases": 1893,
+   "raw_days": 27.8,
+   "raw_total_days": 52539,
+   "compared": 1469,
+   "groups": 72,
+   "days": 13.8,
+   "low": 10.5,
+   "high": 17.5,
+   "total_days": 26161
+  }
+ }
+}

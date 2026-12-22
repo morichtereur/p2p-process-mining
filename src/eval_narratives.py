@@ -23,7 +23,7 @@ con = duckdb.connect()
 rows = [json.loads(line) for line in open("output/case_narratives.jsonl")]
 
 case_ids = {r["case_id"] for r in rows}
-events = con.execute(f"""
+events = con.sql(f"""
     select case_id, activity, strftime(timestamp, '%Y-%m-%d %H:%M:%S') as ts
     from read_parquet('data/events.parquet')
     where case_id in ({", ".join(f"'{c}'" for c in case_ids)})

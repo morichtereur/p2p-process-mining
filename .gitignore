@@ -5,6 +5,7 @@ data/
 *.duckdb
 output/
 # Python
+.pytest_cache/
 .venv/
 __pycache__/
 *.pyc

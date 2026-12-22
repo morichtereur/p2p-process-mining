@@ -7,6 +7,7 @@ Run: .venv/bin/python src/charts.py
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import duckdb
@@ -14,6 +15,8 @@ import matplotlib.pyplot as plt
 import matplotlib.ticker as mticker
 import networkx as nx
 import polars as pl
+
+from activities import REWORK_ACTIVITIES
 
 ASSETS = Path("assets")
 ASSETS.mkdir(exist_ok=True)
@@ -51,7 +54,7 @@ def _clean(ax):
 con = duckdb.connect()
 
 # ---------------------------------------------------------------- 1. variant coverage
-variants = con.execute("select n_cases, share, cum_share from 'output/variants.parquet' "
+variants = con.sql("select n_cases, share, cum_share from 'output/variants.parquet' "
                         "order by n_cases desc").pl()
 rank = range(1, len(variants) + 1)
 
@@ -77,37 +80,30 @@ fig.savefig(ASSETS / "variant_coverage.png", dpi=170)
 plt.close(fig)
 print("wrote assets/variant_coverage.png")
 
-# ---------------------------------------------------------------- 2. rework: frequency vs. cost
-penalty = con.execute("select activity, median_days, n, delta_days from "
-                       "'output/rework_penalty_by_activity.parquet'").pl()
-total_cases = 251_734
-freq_share = (penalty["n"] / total_cases * 100).to_numpy()
-delta = penalty["delta_days"].to_numpy()
-size = 30 + (penalty["n"].to_numpy() ** 0.5) * 1.6
+# ---------------------------------------------------------------- 2. rework: raw vs. like for like
+steps = json.loads(Path("results/like_for_like.json").read_text(encoding="utf-8"))["steps"]
+names = list(steps)[::-1]
 
-fig, ax = plt.subplots(figsize=(9.5, 6))
-ax.scatter(freq_share, delta, s=size, color=TEAL, alpha=0.75, edgecolor=NAVY, linewidth=0.6, zorder=3)
-ax.set_xscale("log")
-ax.set_xlabel("Share of all cases (%, log scale)")
-ax.set_ylabel("Cycle-time penalty vs. touchless baseline (days)")
-ax.set_title("Rework's cost isn't proportional to how often it happens", loc="left", fontsize=13, fontweight="bold")
-ax.axhline(0, color=GRAY, linewidth=0.8)
-
-highlight = {"Remove Payment Block", "Change Quantity", "Change Price",
-             "Cancel Invoice Receipt", "Change Approval for Purchase Order",
-             "SRM: Transfer Failed (E.Sys.)"}
-for a, x, y in zip(penalty["activity"], freq_share, delta):
-    if a in highlight:
-        ax.annotate(a, xy=(x, y), xytext=(6, 4), textcoords="offset points", fontsize=9)
-
+fig, ax = plt.subplots(figsize=(9.5, 4.8))
+for y, name in enumerate(names):
+    r = steps[name]
+    ax.plot([r["low"], r["high"]], [y, y], color=TEAL, linewidth=5, alpha=0.3, solid_capstyle="butt", zorder=2)
+    ax.plot(r["raw_days"], y, "o", markerfacecolor="white", markeredgecolor=GRAY, markeredgewidth=1.6, markersize=8, zorder=3)
+    ax.plot(r["days"], y, "o", color=TEAL, markersize=8, zorder=4)
+ax.set_yticks(range(len(names)), [f"{n}  ({steps[n]['cases']:,})" for n in names])
+ax.set_xlim(0, 75)
+ax.set_xlabel("Extra days at the median")
+fig.suptitle("Hollow: compared with all touchless items. Solid: same vendor, with 95% interval",
+             x=0.01, ha="left", fontsize=11.5)
 _clean(ax)
+ax.grid(axis="y", visible=False)
 fig.tight_layout()
-fig.savefig(ASSETS / "rework_penalty.png", dpi=170)
+fig.savefig(ASSETS / "rework_days.png", dpi=170)
 plt.close(fig)
-print("wrote assets/rework_penalty.png")
+print("wrote assets/rework_days.png")
 
 # ---------------------------------------------------------------- 3. touchless rate by vendor
-by_vendor = con.execute("""
+by_vendor = con.sql("""
     select vendor, count(*) as n,
            sum(case when not has_rework then 1 else 0 end) * 1.0 / count(*) as touchless_rate
     from 'output/touchless_cases.parquet'
@@ -134,18 +130,8 @@ plt.close(fig)
 print("wrote assets/touchless_by_vendor.png")
 
 # ---------------------------------------------------------------- 4. process map (directly-follows graph)
-REWORK_ACTIVITIES = {
-    "Remove Payment Block", "Set Payment Block", "Block Purchase Order Item",
-    "Reactivate Purchase Order Item", "Delete Purchase Order Item", "Change Quantity",
-    "Change Price", "Change Currency", "Change Storage Location", "Change Delivery Indicator",
-    "Change Final Invoice Indicator", "Change payment term", "Change Rejection Indicator",
-    "Change Approval for Purchase Order", "Cancel Goods Receipt", "Cancel Invoice Receipt",
-    "Cancel Subsequent Invoice", "Record Subsequent Invoice", "Vendor creates debit memo",
-    "Update Order Confirmation", "SRM: Incomplete", "SRM: Held", "SRM: Deleted",
-    "SRM: Transfer Failed (E.Sys.)",
-}
 
-edges = con.execute("""
+edges = con.sql("""
     with ordered as (
         select case_id, event_index, activity,
                lead(activity) over (partition by case_id order by event_index) as next_activity
@@ -162,7 +148,7 @@ edges = con.execute("""
 # event_index is offset by each trace's XES attribute count (see src/ingest.py),
 # so it isn't 0-based -- rank events within each case instead of dividing the
 # raw index, or every activity's "position" comes out shifted and >1.
-positions = con.execute("""
+positions = con.sql("""
     with ranked as (
         select case_id, activity,
                (row_number() over (partition by case_id order by event_index) - 1) as rnk,
@@ -176,7 +162,7 @@ positions = con.execute("""
 pos_map = dict(zip(positions["activity"], positions["mean_pos"]))
 
 G = nx.DiGraph()
-node_freq = con.execute("""
+node_freq = con.sql("""
     select activity, count(*) as n from read_parquet('data/events.parquet') group by activity
 """).pl()
 node_freq_map = dict(zip(node_freq["activity"], node_freq["n"]))

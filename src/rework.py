@@ -23,32 +23,8 @@ from __future__ import annotations
 
 import duckdb
 
-REWORK_ACTIVITIES = [
-    "Remove Payment Block",
-    "Set Payment Block",
-    "Block Purchase Order Item",
-    "Reactivate Purchase Order Item",
-    "Delete Purchase Order Item",
-    "Change Quantity",
-    "Change Price",
-    "Change Currency",
-    "Change Storage Location",
-    "Change Delivery Indicator",
-    "Change Final Invoice Indicator",
-    "Change payment term",
-    "Change Rejection Indicator",
-    "Change Approval for Purchase Order",
-    "Cancel Goods Receipt",
-    "Cancel Invoice Receipt",
-    "Cancel Subsequent Invoice",
-    "Record Subsequent Invoice",
-    "Vendor creates debit memo",
-    "Update Order Confirmation",
-    "SRM: Incomplete",
-    "SRM: Held",
-    "SRM: Deleted",
-    "SRM: Transfer Failed (E.Sys.)",
-]
+from activities import REWORK_ACTIVITIES
+
 
 con = duckdb.connect()
 rework_list = ", ".join(f"'{a}'" for a in REWORK_ACTIVITIES)
@@ -67,7 +43,7 @@ con.execute(f"""
 
 # --- 1. Frequency of each rework activity, case-level ---
 print("Rework activity frequency (share of all 251,734 cases):\n")
-freq = con.execute(f"""
+freq = con.sql(f"""
     select activity, count(distinct case_id) as n_cases
     from read_parquet('data/events.parquet')
     where activity in ({rework_list})
@@ -78,17 +54,17 @@ total_cases = 251_734
 for row in freq.iter_rows(named=True):
     print(f"  {row['activity']:<38} {row['n_cases']:>7,}  ({row['n_cases']/total_cases:.1%})")
 
-n_any_rework = con.execute("select count(*) from case_flags where has_rework").fetchone()[0]
+n_any_rework = con.execute("select count(*) from case_flags where has_rework").fetchall()[0][0]
 print(f"\n  {'ANY rework activity':<38} {n_any_rework:>7,}  ({n_any_rework/total_cases:.1%})")
 
 # --- 2. Cycle-time penalty: touchless vs reworked, completed + clean-timestamp cases ---
 print("\nCycle time (days), completed cases with clean timestamps only:\n")
 n_bad_ts_complete = con.execute(
     "select count(*) from case_flags where is_complete and has_bad_ts"
-).fetchone()[0]
+).fetchall()[0][0]
 print(f"  ({n_bad_ts_complete:,} completed cases excluded for a corrupt timestamp)\n")
 
-stats = con.execute("""
+stats = con.sql("""
     select
         has_rework,
         count(*) as n,
@@ -114,7 +90,7 @@ print(f"  {'(touchless baseline)':<38} {touchless_median:>6.1f}d")
 
 penalty_rows = []
 for activity in freq["activity"]:
-    row = con.execute(f"""
+    row = con.sql(f"""
         select median(epoch(duration) / 86400.0) as median_days, count(*) as n
         from case_flags f
         where f.is_complete and not f.has_bad_ts
@@ -137,7 +113,7 @@ penalty_df.write_parquet("output/rework_penalty_by_activity.parquet")
 
 # --- 4. Rework rate and cycle-time penalty by vendor (top 15 by completed-case volume) ---
 print("\nBy vendor (top 15 by completed-case volume):\n")
-by_vendor = con.execute("""
+by_vendor = con.sql("""
     select
         c.vendor,
         count(*) as n,

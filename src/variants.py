@@ -17,7 +17,7 @@ con = duckdb.connect()
 # case_id, event_index" is not guaranteed to survive into the aggregate.
 # Without it this was silently non-deterministic: reran the exact same query
 # three times and got 11,973 / 11,974 / 11,975 distinct variants.
-variants = con.execute("""
+variants = con.sql("""
     with seq as (
         select case_id, string_agg(activity, ' -> ' order by event_index) as variant
         from read_parquet('data/events.parquet')

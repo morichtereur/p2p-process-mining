@@ -66,7 +66,7 @@ con.execute("""
 # --- 1. Control violation: GR-based invoice verification actually enforced? ---
 print("1. Control check: Record Invoice Receipt before Record Goods Receipt,\n"
       "   where gr_based_inv_verif requires GR first\n")
-ctrl = con.execute("""
+ctrl = con.sql("""
     select
         count(*) as n_comparable,
         sum(case when t_inv_recv < t_gr then 1 else 0 end) as n_violation
@@ -80,11 +80,13 @@ print(f"  n={ctrl['n_comparable']:,}  violations={ctrl['n_violation']:,}  rate={
 
 # --- descriptive cross-check: raw vendor-invoice-vs-GR order, all 3-way-match cases ---
 print("\n(descriptive, not a violation) Vendor invoice vs. GR order, both 3-way-match categories:\n")
-desc = con.execute("""
+desc = con.sql("""
     select
         count(*) as n_comparable,
         sum(case when t_inv_vendor < t_gr then 1 else 0 end) as n_inv_first,
-        sum(case when t_gr < t_inv_vendor then 1 else 0 end) as n_gr_first
+        -- The log stamps every vendor invoice 23:59, so within one day the order is unknown.
+        sum(case when t_gr::date = t_inv_vendor::date then 1 else 0 end) as n_same_day,
+        sum(case when t_gr::date < t_inv_vendor::date then 1 else 0 end) as n_gr_first
     from per_case p
     join read_parquet('data/cases.parquet') c using (case_id)
     where p.t_gr is not null and p.t_inv_vendor is not null and not p.has_bad_ts
@@ -92,11 +94,36 @@ desc = con.execute("""
 """).pl().row(0, named=True)
 print(f"  n={desc['n_comparable']:,}  invoice-first={desc['n_inv_first']:,} "
       f"({desc['n_inv_first']/desc['n_comparable']:.1%})  "
+      f"same day={desc['n_same_day']:,} ({desc['n_same_day']/desc['n_comparable']:.1%})  "
       f"GR-first={desc['n_gr_first']:,} ({desc['n_gr_first']/desc['n_comparable']:.1%})")
+
+# The first check only looks at the first invoice. Counted over the whole case, are
+# there ever more invoices than goods receipts? Cases with a cancellation are left out.
+later = con.sql("""
+    with e as (
+        select e.case_id, e.activity, e.timestamp, e.event_index
+        from read_parquet('data/events.parquet') e
+        join per_case p using (case_id)
+        join read_parquet('data/cases.parquet') c using (case_id)
+        where c.gr_based_inv_verif and not p.has_bad_ts and p.t_gr is not null and p.t_inv_recv is not null
+          and e.case_id not in (select case_id from read_parquet('data/events.parquet')
+                                where activity in ('Cancel Goods Receipt', 'Cancel Invoice Receipt'))
+    ), running as (
+        select case_id, activity,
+               count(*) filter (where activity = 'Record Goods Receipt') over w as n_gr,
+               count(*) filter (where activity = 'Record Invoice Receipt') over w as n_inv
+        from e window w as (partition by case_id order by timestamp, event_index)
+    )
+    select count(distinct case_id) as n,
+           count(distinct case_id) filter (where activity = 'Record Invoice Receipt' and n_inv > n_gr) as n_ahead
+    from running
+""").pl().row(0, named=True)
+print(f"\n   Over the whole case: more invoices than receipts at some point in "
+      f"{later['n_ahead']:,} of {later['n']:,} cases ({later['n_ahead']/later['n']:.1%})")
 
 # --- 2. Maverick buying: PO raised after the vendor's invoice already exists ---
 print("\n2. Maverick buying (PO created after the vendor invoice)\n")
-mav = con.execute("""
+mav = con.sql("""
     select
         count(*) as n_comparable,
         sum(case when t_po > t_inv_vendor then 1 else 0 end) as n_maverick
@@ -111,8 +138,20 @@ lag = con.execute("""
     from per_case
     where t_po is not null and t_inv_vendor is not null and not has_bad_ts
       and t_po > t_inv_vendor
-""").fetchone()[0]
+""").fetchall()[0][0]
 print(f"  median delay: PO raised {lag:.1f} days after the invoice already existed")
+
+parts = con.sql("""
+    select count(*) as n,
+           count(*) filter (where c.item_category = '2-way match') as n_framework,
+           count(distinct c.purchase_doc) as n_docs,
+           max(n_vendor) as n_top_vendor
+    from (select *, count(*) over (partition by vendor) as n_vendor
+          from per_case join read_parquet('data/cases.parquet') using (case_id)
+          where t_po > t_inv_vendor and not has_bad_ts) c
+""").pl().row(0, named=True)
+print(f"  {parts['n_docs']:,} orders; {parts['n_top_vendor']:,} items from one vendor; "
+      f"{parts['n_framework']:,} on 2-way match framework orders")
 
 con.execute("""
     copy (select * from per_case) to 'output/sequence_cases.parquet' (format parquet)

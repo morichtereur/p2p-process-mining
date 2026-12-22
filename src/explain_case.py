@@ -72,27 +72,27 @@ RESPONSE_SCHEMA = {
 con = duckdb.connect()
 
 # --- sample 4 cases each from three categories already established by steps 1-4 ---
-touchless = con.execute("""
+touchless = con.sql("""
     select case_id from 'output/touchless_cases.parquet'
     where is_complete and not has_rework
     order by case_id limit ?
-""", [N_PER_CATEGORY]).pl()["case_id"].to_list()
+""", params=[N_PER_CATEGORY]).pl()["case_id"].to_list()
 
-reworked = con.execute("""
+reworked = con.sql("""
     select f.case_id
     from 'output/rework_cases.parquet' f
     where f.case_id in (
         select case_id from read_parquet('data/events.parquet') where activity = 'Cancel Invoice Receipt'
     )
     order by f.case_id limit ?
-""", [N_PER_CATEGORY]).pl()["case_id"].to_list()
+""", params=[N_PER_CATEGORY]).pl()["case_id"].to_list()
 
-maverick = con.execute("""
+maverick = con.sql("""
     select case_id from 'output/sequence_cases.parquet'
     where t_po is not null and t_inv_vendor is not null and not has_bad_ts
       and t_po > t_inv_vendor
     order by case_id limit ?
-""", [N_PER_CATEGORY]).pl()["case_id"].to_list()
+""", params=[N_PER_CATEGORY]).pl()["case_id"].to_list()
 
 sample = [(c, "touchless") for c in touchless] + \
          [(c, "reworked") for c in reworked] + \
@@ -102,12 +102,12 @@ print(f"Sampled {len(sample)} cases: {len(touchless)} touchless, {len(reworked)}
 
 
 def events_for(case_id: str) -> pl.DataFrame:
-    return con.execute("""
+    return con.sql("""
         select activity, timestamp, resource
         from read_parquet('data/events.parquet')
         where case_id = ?
         order by event_index
-    """, [case_id]).pl()
+    """, params=[case_id]).pl()
 
 
 def format_log(events: pl.DataFrame) -> str:
