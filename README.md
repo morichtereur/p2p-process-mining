@@ -16,27 +16,32 @@
 
 ![Extra days per rework step, against all touchless items and within the same vendor](assets/rework_days.png)
 
-| | Items | Extra days, raw | Extra days, same vendor | Total days, same vendor |
-|---|---|---|---|---|
-| Cancel Invoice Receipt | 5,909 | +57.1 | **+50.3** | **296,936** |
-| Remove Payment Block | 50,522 | +18.8 | **+5.4** | 272,609 |
-| Vendor creates debit memo | 5,629 | +37.1 | **+35.7** | 201,176 |
-| Change Quantity | 12,742 | +29.8 | **+7.6** | 97,078 |
-| Change Price | 9,036 | +21.9 | **+7.9** | 71,197 |
+| | Items | Extra days, raw | Extra days, same vendor | Total days, same vendor | Total up to last clearing |
+|---|---|---|---|---|---|
+| Remove Payment Block | 50,522 | +18.8 | **+5.4** | 272,609 | 244,613 |
+| Change Quantity | 12,742 | +29.8 | **+7.6** | 97,078 | 87,532 |
+| Change Price | 9,036 | +21.9 | **+7.9** | 71,197 | 71,303 |
+| Cancel Invoice Receipt | 5,909 | +57.1 | **+50.3** | 296,936 | 165,832 |
+| Vendor creates debit memo | 5,629 | +37.1 | **+35.7** | 201,176 | 185,881 |
 
-**Where I would start: cancelled invoices.** They cost about as many days in total as payment blocks, with a ninth of the items. Most of them also have a debit memo, so it is one problem to solve. On the raw figures, payment blocks would have looked three times as large.
+**Where to start depends on the goal.** The two right-hand columns differ only in where the clock stops, and they name a different winner:
+
+- **To speed the process up: payment blocks.** Few days each, but on more than a quarter of all completed items.
+- **To get invoices right the first time: cancelled invoices.** 37% of them had already been cleared and were opened again, at the median 128 days after they were recorded. That is a quality problem more than waiting time. Ten of 608 vendors account for 31% of the items, and all 5,909 items come from 2,139 occasions (one vendor on one day).
+
+[Try both clocks yourself](https://morichtereur.github.io/process-mining-demo/)
 
 **Controls.** Where goods receipt is required first, the first invoice never comes before it (0 of 11,076). **1.6%** of items got their order only after the vendor's invoice existed, and a third of those come from one vendor.
 
 **Case descriptions by a model.** Two models described 12 cases. All 186 citations point to a real event. The larger model cost 3.5 times as much and was no more accurate.
 
-[All findings in detail](docs/findings.md), including two conclusions I had to correct.
+[All findings in detail](docs/findings.md), including conclusions I had to correct.
 
 ## Limits
 
 - **A comparison and not proof of cause.** Within one vendor, a difficult order may take longer and need rework for the same reason.
 - **Cycle time is not effort.** It includes waiting for the payment date. The log has no working hours.
-- **First and second place are close.** The ranges for cancelled invoices and payment blocks overlap in total days. The gap per item is clear.
+- **The ranking is not robust.** It changes with the end point of the measurement. The gap per item and the effect of vendor mix hold either way (5.6 instead of 6.2 days up to the last clearing).
 - **Effectively one company.** 99.6% of the items belong to one of four company codes.
 - **Dates only for vendor invoices.** They are all stamped 23:59, so on the same day the order of invoice and goods receipt is unknown.
 - **The citation check is narrow.** It proves that a cited event exists, not that every sentence about it is right.
@@ -56,6 +61,7 @@
     python src/touchless.py             # items without rework
     python src/rework.py                # rework, raw comparison
     python src/like_for_like.py         # rework, same vendor
+    python src/cancelled_invoices.py    # when and where invoices are cancelled
     python src/sequence_violations.py   # controls
     python src/charts.py
 

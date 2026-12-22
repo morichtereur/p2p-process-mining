@@ -165,26 +165,70 @@ reworked cases have at least five cases on both sides. The interval comes from d
 
 ![Extra days per rework step, against all touchless items and within the same vendor](../assets/rework_days.png)
 
+Clock stops at the last event of the case:
+
 | Rework step | Cases | Raw | Same vendor | 95% interval | Total days, same vendor | Total days, raw |
 |---|---|---|---|---|---|---|
-| Any rework | 67,405 | +19.6 | **+6.2** | 4.0 to 8.8 | | |
-| Cancel Invoice Receipt | 5,909 | +57.1 | **+50.3** | 40.2 to 62.1 | **296,936** | 337,154 |
-| Remove Payment Block | 50,522 | +18.8 | **+5.4** | 2.7 to 8.5 | 272,609 | 950,164 |
-| Vendor creates debit memo | 5,629 | +37.1 | **+35.7** | 27.7 to 44.2 | 201,176 | 208,746 |
-| Change Quantity | 12,742 | +29.8 | **+7.6** | 5.5 to 9.9 | 97,078 | 379,367 |
-| Change Price | 9,036 | +21.9 | **+7.9** | 4.9 to 11.1 | 71,197 | 198,014 |
-| Change Approval for Purchase Order | 1,933 | +48.7 | **+28.7** | 4.3 to 69.6 | 55,406 | 94,187 |
-| Change Delivery Indicator | 1,893 | +27.8 | **+13.8** | 10.5 to 17.5 | 26,161 | 52,539 |
+| Any rework | 67,405 | +19.6 | **+6.2** | 4.0 to 9.0 | | |
+| Remove Payment Block | 50,522 | +18.8 | **+5.4** | 2.7 to 8.3 | 272,609 | 950,164 |
+| Change Quantity | 12,742 | +29.8 | **+7.6** | 5.5 to 10.0 | 97,078 | 379,367 |
+| Change Price | 9,036 | +21.9 | **+7.9** | 4.9 to 11.3 | 71,197 | 198,014 |
+| Cancel Invoice Receipt | 5,909 | +57.1 | **+50.3** | 39.8 to 62.9 | 296,936 | 337,154 |
+| Vendor creates debit memo | 5,629 | +37.1 | **+35.7** | 27.4 to 45.5 | 201,176 | 208,746 |
+| Change Approval for Purchase Order | 1,933 | +48.7 | **+28.7** | 4.4 to 76.5 | 55,406 | 94,187 |
+| Change Delivery Indicator | 1,893 | +27.8 | **+13.8** | 10.3 to 17.8 | 26,161 | 52,539 |
 
-- About two thirds of the 19.6 days is vendor mix. Comparing the same vendor in the same month gives +7.6 days.
-- **An earlier version of this page drew the wrong conclusion.** It said the frequent steps matter least because each
-  one is cheap. It never multiplied by the number of cases: on the raw figures, removing payment blocks is by far the
-  largest item with 950,164 days. Only the like-for-like figures put cancelled invoices in first place, with a ninth
-  of the cases.
+Clock stops at the last clearing, and only steps before it count:
+
+| Rework step | Cases | Raw | Same vendor | 95% interval | Total days, same vendor | Total days, raw |
+|---|---|---|---|---|---|---|
+| Any rework | 67,146 | +17.7 | **+5.6** | 3.4 to 8.5 | | |
+| Remove Payment Block | 50,442 | +16.4 | **+4.8** | 2.1 to 7.6 | 244,613 | 828,492 |
+| Change Quantity | 12,678 | +28.6 | **+6.9** | 4.9 to 9.3 | 87,532 | 362,529 |
+| Change Price | 8,966 | +21.6 | **+8.0** | 4.9 to 11.5 | 71,303 | 193,541 |
+| Cancel Invoice Receipt | 5,066 | +34.0 | **+32.7** | 25.2 to 41.7 | 165,832 | 172,031 |
+| Vendor creates debit memo | 5,598 | +33.3 | **+33.2** | 25.7 to 42.3 | 185,881 | 186,159 |
+| Change Approval for Purchase Order | 1,933 | +43.9 | **+28.6** | 4.2 to 76.5 | 55,249 | 84,831 |
+| Change Delivery Indicator | 1,822 | +25.6 | **+10.3** | 7.7 to 13.3 | 18,800 | 46,560 |
+
+- About two thirds of the raw gap is vendor mix, with either clock.
+- **The ranking depends on the clock.** Up to the last event, cancelled invoices have the most total days. Up to the
+  last clearing, payment blocks do.
 - The steps overlap, so the totals must not be added up. 5,150 cases have both a cancelled invoice receipt and a debit
   memo: that is one problem and not two.
-- The intervals for cancelled invoices and payment blocks overlap once multiplied by cases, so first and second place
-  are not certain. What is certain is the gap per case.
+- **Two earlier versions of this page drew conclusions that did not hold.** The first said frequent steps matter least
+  because each one is cheap, without multiplying by the number of cases. The second put cancelled invoices first, and
+  did not notice that much of their time passes after the item was finished.
+
+#### Cancelled invoices
+
+`src/cancelled_invoices.py` splits them by whether the invoice had already been cleared.
+
+| Cancelled | Items | Occasions | Median days until cancelled | Recorded again | Extra days, same vendor |
+|---|---|---|---|---|---|
+| Before clearing | 3,745 | 1,089 | 18.0 | 72% | +24.1 (17.2 to 32.5) |
+| After clearing | 2,164 | 1,156 | 127.8 | 45% | +109.2 (98.1 to 120.1) |
+
+Before clearing, it is a correction on the way. After clearing, a finished item is opened again. Most of the extra days
+in the second row are the months until somebody did so, not waiting time in the process. An occasion is one vendor on
+one day: clerks cancel many items together.
+
+The ten vendors with the most cancelled items account for 31% of them:
+
+| Vendor | Items | Share of the vendor's items | Occasions | Median days until cancelled | After clearing |
+|---|---|---|---|---|---|
+| vendorID_0118 | 386 | 11.7% | 28 | 18.0 | 3% |
+| vendorID_0246 | 240 | 8.2% | 25 | 5.1 | 0% |
+| vendorID_0236 | 233 | 7.4% | 20 | 20.0 | 7% |
+| vendorID_0136 | 216 | 2.0% | 52 | 60.9 | 23% |
+| vendorID_0108 | 159 | 4.5% | 24 | 39.8 | 4% |
+| vendorID_0404 | 133 | 6.6% | 22 | 53.2 | 53% |
+| vendorID_0110 | 124 | 4.1% | 22 | 11.2 | 15% |
+| vendorID_0182 | 120 | 2.5% | 19 | 63.8 | 6% |
+| vendorID_0122 | 111 | 6.4% | 11 | 8.0 | 7% |
+| vendorID_0183 | 102 | 18.4% | 32 | 128.1 | 91% |
+
+The log does not say why an invoice was cancelled. That needs a conversation with the people behind these vendors.
 
 **By vendor** (top 15 by completed-case volume, min. 200 cases): rework rate
 ranges from 14.6% to 59.5%, but the cycle-time *penalty* when rework does

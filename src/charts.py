@@ -81,7 +81,7 @@ plt.close(fig)
 print("wrote assets/variant_coverage.png")
 
 # ---------------------------------------------------------------- 2. rework: raw vs. like for like
-steps = json.loads(Path("results/like_for_like.json").read_text(encoding="utf-8"))["steps"]
+steps = json.loads(Path("results/like_for_like.json").read_text(encoding="utf-8"))["last_event"]["steps"]
 names = list(steps)[::-1]
 
 fig, ax = plt.subplots(figsize=(9.5, 4.8))

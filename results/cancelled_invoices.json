@@ -1,0 +1,123 @@
+{
+ "items": 5909,
+ "completed_cases": 183417,
+ "vendors": 608,
+ "occasions": 2139,
+ "top_share": 0.309,
+ "when": {
+  "Before clearing": {
+   "items": 3745,
+   "occasions": 1089,
+   "days_until_cancelled": 18.0,
+   "recorded_again": 0.722,
+   "compared": 3301,
+   "days": 24.1,
+   "low": 17.2,
+   "high": 32.5,
+   "total_days": 90145
+  },
+  "After clearing": {
+   "items": 2164,
+   "occasions": 1156,
+   "days_until_cancelled": 127.8,
+   "recorded_again": 0.45,
+   "compared": 1589,
+   "days": 109.2,
+   "low": 98.1,
+   "high": 120.1,
+   "total_days": 236381
+  }
+ },
+ "top_vendors": [
+  {
+   "vendor": "vendorID_0118",
+   "items": 386,
+   "share": 0.117,
+   "occasions": 28,
+   "days_until_cancelled": 18.0,
+   "after_clearing": 0.028,
+   "extra_days": 11.1
+  },
+  {
+   "vendor": "vendorID_0246",
+   "items": 240,
+   "share": 0.082,
+   "occasions": 25,
+   "days_until_cancelled": 5.1,
+   "after_clearing": 0.0,
+   "extra_days": -0.2
+  },
+  {
+   "vendor": "vendorID_0236",
+   "items": 233,
+   "share": 0.074,
+   "occasions": 20,
+   "days_until_cancelled": 20.0,
+   "after_clearing": 0.069,
+   "extra_days": 49.2
+  },
+  {
+   "vendor": "vendorID_0136",
+   "items": 216,
+   "share": 0.02,
+   "occasions": 52,
+   "days_until_cancelled": 60.9,
+   "after_clearing": 0.227,
+   "extra_days": 22.6
+  },
+  {
+   "vendor": "vendorID_0108",
+   "items": 159,
+   "share": 0.045,
+   "occasions": 24,
+   "days_until_cancelled": 39.8,
+   "after_clearing": 0.038,
+   "extra_days": 11.8
+  },
+  {
+   "vendor": "vendorID_0404",
+   "items": 133,
+   "share": 0.066,
+   "occasions": 22,
+   "days_until_cancelled": 53.2,
+   "after_clearing": 0.526,
+   "extra_days": 86.2
+  },
+  {
+   "vendor": "vendorID_0110",
+   "items": 124,
+   "share": 0.041,
+   "occasions": 22,
+   "days_until_cancelled": 11.2,
+   "after_clearing": 0.153,
+   "extra_days": 18.2
+  },
+  {
+   "vendor": "vendorID_0182",
+   "items": 120,
+   "share": 0.025,
+   "occasions": 19,
+   "days_until_cancelled": 63.8,
+   "after_clearing": 0.058,
+   "extra_days": 21.1
+  },
+  {
+   "vendor": "vendorID_0122",
+   "items": 111,
+   "share": 0.064,
+   "occasions": 11,
+   "days_until_cancelled": 8.0,
+   "after_clearing": 0.072,
+   "extra_days": 21.1
+  },
+  {
+   "vendor": "vendorID_0183",
+   "items": 102,
+   "share": 0.184,
+   "occasions": 32,
+   "days_until_cancelled": 128.1,
+   "after_clearing": 0.912,
+   "extra_days": 100.5
+  }
+ ]
+}

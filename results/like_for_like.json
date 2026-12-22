@@ -1,104 +1,210 @@
 {
- "completed_cases": 183417,
- "any_rework": {
-  "cases": 67405,
-  "raw_days": 19.6,
-  "raw_total_days": 1324181,
-  "compared": 64629,
-  "groups": 585,
-  "days": 6.2,
-  "low": 4.0,
-  "high": 8.8,
-  "total_days": 417479
- },
- "any_rework_same_month": {
-  "cases": 67405,
-  "raw_days": 19.6,
-  "raw_total_days": 1324181,
-  "compared": 49168,
-  "groups": 1256,
-  "days": 7.6,
-  "low": 5.6,
-  "high": 9.5,
-  "total_days": 509390
- },
- "steps": {
-  "Cancel Invoice Receipt": {
-   "cases": 5909,
-   "raw_days": 57.1,
-   "raw_total_days": 337154,
-   "compared": 5119,
-   "groups": 164,
-   "days": 50.3,
-   "low": 40.2,
-   "high": 62.1,
-   "total_days": 296936
+ "last_event": {
+  "completed_cases": 183417,
+  "any_rework": {
+   "cases": 67405,
+   "raw_days": 19.6,
+   "raw_total_days": 1324181,
+   "compared": 64629,
+   "groups": 585,
+   "days": 6.2,
+   "low": 4.0,
+   "high": 9.0,
+   "total_days": 417479
   },
-  "Remove Payment Block": {
-   "cases": 50522,
-   "raw_days": 18.8,
-   "raw_total_days": 950164,
-   "compared": 48866,
-   "groups": 452,
-   "days": 5.4,
-   "low": 2.7,
-   "high": 8.5,
-   "total_days": 272609
-  },
-  "Vendor creates debit memo": {
-   "cases": 5629,
-   "raw_days": 37.1,
-   "raw_total_days": 208746,
-   "compared": 4799,
-   "groups": 160,
-   "days": 35.7,
-   "low": 27.7,
-   "high": 44.2,
-   "total_days": 201176
-  },
-  "Change Quantity": {
-   "cases": 12742,
-   "raw_days": 29.8,
-   "raw_total_days": 379367,
-   "compared": 11484,
-   "groups": 283,
+  "any_rework_same_month": {
+   "cases": 67405,
+   "raw_days": 19.6,
+   "raw_total_days": 1324181,
+   "compared": 49168,
+   "groups": 1256,
    "days": 7.6,
-   "low": 5.5,
-   "high": 9.9,
-   "total_days": 97078
+   "low": 5.7,
+   "high": 9.5,
+   "total_days": 509390
   },
-  "Change Price": {
-   "cases": 9036,
-   "raw_days": 21.9,
-   "raw_total_days": 198014,
-   "compared": 8023,
-   "groups": 250,
-   "days": 7.9,
+  "steps": {
+   "Remove Payment Block": {
+    "cases": 50522,
+    "raw_days": 18.8,
+    "raw_total_days": 950164,
+    "compared": 48866,
+    "groups": 452,
+    "days": 5.4,
+    "low": 2.7,
+    "high": 8.3,
+    "total_days": 272609
+   },
+   "Change Quantity": {
+    "cases": 12742,
+    "raw_days": 29.8,
+    "raw_total_days": 379367,
+    "compared": 11484,
+    "groups": 283,
+    "days": 7.6,
+    "low": 5.5,
+    "high": 10.0,
+    "total_days": 97078
+   },
+   "Change Price": {
+    "cases": 9036,
+    "raw_days": 21.9,
+    "raw_total_days": 198014,
+    "compared": 8023,
+    "groups": 250,
+    "days": 7.9,
+    "low": 4.9,
+    "high": 11.3,
+    "total_days": 71197
+   },
+   "Cancel Invoice Receipt": {
+    "cases": 5909,
+    "raw_days": 57.1,
+    "raw_total_days": 337154,
+    "compared": 5119,
+    "groups": 164,
+    "days": 50.3,
+    "low": 39.8,
+    "high": 62.9,
+    "total_days": 296936
+   },
+   "Vendor creates debit memo": {
+    "cases": 5629,
+    "raw_days": 37.1,
+    "raw_total_days": 208746,
+    "compared": 4799,
+    "groups": 160,
+    "days": 35.7,
+    "low": 27.4,
+    "high": 45.5,
+    "total_days": 201176
+   },
+   "Change Approval for Purchase Order": {
+    "cases": 1933,
+    "raw_days": 48.7,
+    "raw_total_days": 94187,
+    "compared": 1543,
+    "groups": 16,
+    "days": 28.7,
+    "low": 4.4,
+    "high": 76.5,
+    "total_days": 55406
+   },
+   "Change Delivery Indicator": {
+    "cases": 1893,
+    "raw_days": 27.8,
+    "raw_total_days": 52539,
+    "compared": 1469,
+    "groups": 72,
+    "days": 13.8,
+    "low": 10.3,
+    "high": 17.8,
+    "total_days": 26161
+   }
+  }
+ },
+ "last_clearing": {
+  "completed_cases": 183417,
+  "any_rework": {
+   "cases": 67146,
+   "raw_days": 17.7,
+   "raw_total_days": 1191748,
+   "compared": 64433,
+   "groups": 581,
+   "days": 5.6,
+   "low": 3.4,
+   "high": 8.5,
+   "total_days": 374934
+  },
+  "any_rework_same_month": {
+   "cases": 67146,
+   "raw_days": 17.7,
+   "raw_total_days": 1191748,
+   "compared": 49084,
+   "groups": 1257,
+   "days": 6.7,
    "low": 4.9,
-   "high": 11.1,
-   "total_days": 71197
+   "high": 8.7,
+   "total_days": 447998
   },
-  "Change Approval for Purchase Order": {
-   "cases": 1933,
-   "raw_days": 48.7,
-   "raw_total_days": 94187,
-   "compared": 1543,
-   "groups": 16,
-   "days": 28.7,
-   "low": 4.3,
-   "high": 69.6,
-   "total_days": 55406
-  },
-  "Change Delivery Indicator": {
-   "cases": 1893,
-   "raw_days": 27.8,
-   "raw_total_days": 52539,
-   "compared": 1469,
-   "groups": 72,
-   "days": 13.8,
-   "low": 10.5,
-   "high": 17.5,
-   "total_days": 26161
+  "steps": {
+   "Remove Payment Block": {
+    "cases": 50442,
+    "raw_days": 16.4,
+    "raw_total_days": 828492,
+    "compared": 48793,
+    "groups": 452,
+    "days": 4.8,
+    "low": 2.1,
+    "high": 7.6,
+    "total_days": 244613
+   },
+   "Change Quantity": {
+    "cases": 12678,
+    "raw_days": 28.6,
+    "raw_total_days": 362529,
+    "compared": 11427,
+    "groups": 282,
+    "days": 6.9,
+    "low": 4.9,
+    "high": 9.3,
+    "total_days": 87532
+   },
+   "Change Price": {
+    "cases": 8966,
+    "raw_days": 21.6,
+    "raw_total_days": 193541,
+    "compared": 8011,
+    "groups": 250,
+    "days": 8.0,
+    "low": 4.9,
+    "high": 11.5,
+    "total_days": 71303
+   },
+   "Cancel Invoice Receipt": {
+    "cases": 5066,
+    "raw_days": 34.0,
+    "raw_total_days": 172031,
+    "compared": 4363,
+    "groups": 140,
+    "days": 32.7,
+    "low": 25.2,
+    "high": 41.7,
+    "total_days": 165832
+   },
+   "Vendor creates debit memo": {
+    "cases": 5598,
+    "raw_days": 33.3,
+    "raw_total_days": 186159,
+    "compared": 4780,
+    "groups": 159,
+    "days": 33.2,
+    "low": 25.7,
+    "high": 42.3,
+    "total_days": 185881
+   },
+   "Change Approval for Purchase Order": {
+    "cases": 1933,
+    "raw_days": 43.9,
+    "raw_total_days": 84831,
+    "compared": 1543,
+    "groups": 16,
+    "days": 28.6,
+    "low": 4.2,
+    "high": 76.5,
+    "total_days": 55249
+   },
+   "Change Delivery Indicator": {
+    "cases": 1822,
+    "raw_days": 25.6,
+    "raw_total_days": 46560,
+    "compared": 1431,
+    "groups": 71,
+    "days": 10.3,
+    "low": 7.7,
+    "high": 13.3,
+    "total_days": 18800
+   }
   }
  }
 }
